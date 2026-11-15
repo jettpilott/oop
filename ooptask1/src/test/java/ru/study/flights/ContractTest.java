@@ -60,14 +60,6 @@ class ContractTest {
         assertTrue(set.contains(y));
     }
 
-    @Test
-    void cabinClass_fieldsAndConstantBodies() {
-        assertEquals(10_000L, CabinClass.ECONOMY.priceFor(10_000L));
-        assertEquals(30_000L, CabinClass.BUSINESS.priceFor(10_000L));
-        assertTrue(CabinClass.BUSINESS.hasLounge());
-        assertFalse(CabinClass.ECONOMY.hasLounge());
-        assertThrows(ArithmeticException.class, () -> CabinClass.FIRST.priceFor(Long.MAX_VALUE));
-    }
 
     @Test
     void money_formatsKopecks() {

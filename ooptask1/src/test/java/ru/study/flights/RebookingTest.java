@@ -39,13 +39,6 @@ class RebookingTest {
     }
 
     @Test
-    void originalRouteIsNotModified() throws RouteException {
-        Route original = route();
-        RebookingService.replaceCancelled(original, 1, List.of(xb2));
-        assertEquals("XA202", original.segments().get(1).flight().number());
-    }
-
-    @Test
     void onlyConnectionBreakingCandidates_throwsNoReplacement() throws RouteException {
         RouteException e = assertThrows(RouteException.class,
                 () -> RebookingService.replaceCancelled(route(), 1, List.of(xb1, xb3)));

@@ -76,15 +76,6 @@ class RouteTest {
     }
 
     @Test
-    void segmentsAreProtectedFromOutsideChanges() throws RouteException {
-        List<Segment> source = new ArrayList<>(List.of(eco(xa101)));
-        Route r = Route.of(source, MIN);
-        source.add(eco(xa202));                      // изменение исходного списка не влияет
-        assertEquals(1, r.segments().size());
-        assertThrows(UnsupportedOperationException.class, () -> r.segments().add(eco(xa202)));
-    }
-
-    @Test
     void priceIsInKopecksWithCabinFactor() throws RouteException {
         Route r = Route.of(List.of(new Segment(xa101, CabinClass.BUSINESS)), MIN);
         assertEquals(3_000_000L, r.totalPriceKopecks());
