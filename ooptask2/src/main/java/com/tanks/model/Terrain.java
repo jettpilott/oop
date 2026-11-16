@@ -1,4 +1,8 @@
+
 package com.tanks.model;
 
-public class Terrain {
+public enum Terrain {
+    EMPTY,
+    WALL,
+    COVER
 }
