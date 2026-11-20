@@ -44,23 +44,47 @@ public class TanksGame {
                 state.getCurrentTurn(), description));
     }
 
+    private void validateGame() {
+
+        if (state.isFinished()) {
+            throw new IllegalStateException(
+                    "Game is finished");
+        }
+    }
+
+    private void validateCurrentTank(Tank tank) {
+
+        if (tank == null
+                || !state.isCurrentTank(tank)) {
+
+            throw new IllegalArgumentException(
+                    "It is not this tank's turn");
+        }
+    }
+
     /**
-     * Перемещает танк на указанную позицию.
+     * Перемещает текущий танк.
      */
-    public void move(
-            Tank tank,
-            Position destination) {
+    public void move(Tank tank, Position destination) {
 
         validateGame();
+        validateCurrentTank(tank);
 
-        if (!state.getTanks().contains(tank)
-                || !tank.isAlive()) {
+        if (!tank.isAlive()) {
             throw new IllegalArgumentException(
-                    "Invalid tank");
+                    "Tank is destroyed");
+        }
+
+        TurnAction action = state.getCurrentAction();
+
+        if (action.hasMoved()) {
+            throw new IllegalStateException(
+                    "Tank has already moved this turn");
         }
 
         if (destination == null
                 || state.getMap().isBlocked(destination)) {
+
             throw new IllegalArgumentException(
                     "Invalid destination");
         }
@@ -69,7 +93,8 @@ public class TanksGame {
                 .anyMatch(other ->
                         other != tank
                                 && other.isAlive()
-                                && other.getPosition().equals(destination));
+                                && other.getPosition()
+                                .equals(destination));
 
         if (occupied) {
             throw new IllegalArgumentException(
@@ -87,6 +112,7 @@ public class TanksGame {
         Position oldPosition = tank.getPosition();
 
         tank.move(destination);
+        action.markMoved();
 
         addEvent(tank.getName()
                 + " moved from " + oldPosition
@@ -94,21 +120,28 @@ public class TanksGame {
     }
 
     /**
-     * Выполняет выстрел по противнику.
+     * Выполняет выстрел текущего танка.
      */
     public void shoot(Tank shooter, Tank target) {
 
         validateGame();
+        validateCurrentTank(shooter);
 
         if (shooter == null || target == null
                 || shooter == target
                 || !shooter.isAlive()
                 || !target.isAlive()
-                || !state.getTanks().contains(shooter)
                 || !state.getTanks().contains(target)) {
 
             throw new IllegalArgumentException(
                     "Invalid shooting target");
+        }
+
+        TurnAction action = state.getCurrentAction();
+
+        if (action.hasShot()) {
+            throw new IllegalStateException(
+                    "Tank has already shot this turn");
         }
 
         if (shooter.getAmmo() <= 0) {
@@ -125,6 +158,7 @@ public class TanksGame {
         }
 
         shooter.useAmmo();
+        action.markShot();
 
         DamageZone[] zones = DamageZone.values();
 
@@ -138,7 +172,7 @@ public class TanksGame {
         if (state.getMap().getTerrain(
                 target.getPosition()) == Terrain.COVER) {
 
-            damage = damage / 2;
+            damage /= 2;
         }
 
         target.takeDamage(damage);
@@ -153,6 +187,25 @@ public class TanksGame {
         }
 
         checkWinner();
+    }
+
+    /**
+     * Завершает ход текущего танка.
+     */
+    public void endTurn() {
+
+        validateGame();
+
+        Tank current = state.getCurrentTank();
+
+        addEvent(current.getName() + " ended the turn");
+
+        state.nextTurn();
+
+        if (!state.isFinished()) {
+            addEvent("Now playing: "
+                    + state.getCurrentTank().getName());
+        }
     }
 
     private void checkWinner() {
@@ -173,14 +226,6 @@ public class TanksGame {
             } else {
                 addEvent("Draw");
             }
-        }
-    }
-
-    private void validateGame() {
-
-        if (state.isFinished()) {
-            throw new IllegalStateException(
-                    "Game is finished");
         }
     }
 }
