@@ -43,6 +43,7 @@ public class Main {
 
         renderer.showHelp();
         renderer.showStatus(state);
+        renderer.showMap(state);
 
         boolean running = true;
 
@@ -131,7 +132,12 @@ public class Main {
                         }
                     }
 
+
+
+
                     case "status" -> renderer.showStatus(state);
+
+                    case "map" -> renderer.showMap(state);
 
                     case "help" -> renderer.showHelp();
 
