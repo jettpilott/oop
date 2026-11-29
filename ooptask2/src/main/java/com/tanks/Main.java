@@ -3,7 +3,8 @@ package com.tanks;
 import com.tanks.model.*;
 import com.tanks.service.TanksGame;
 import com.tanks.ui.ConsoleRenderer;
-
+import com.tanks.bot.Bot;
+import com.tanks.bot.AggressiveStrategy;
 import java.util.List;
 import java.util.Scanner;
 
@@ -33,6 +34,8 @@ public class Main {
         );
 
         TanksGame game = new TanksGame(state, 12345);
+
+        Bot scoutBot = new Bot(scout, new AggressiveStrategy());
 
         ConsoleRenderer renderer = new ConsoleRenderer();
 
@@ -124,9 +127,20 @@ public class Main {
 
                         game.endTurn();
 
+                        if (!state.isFinished()
+                                && state.isCurrentTank(scoutBot.getTank())) {
+
+                            System.out.println("\n===== BOT TURN =====");
+
+                            scoutBot.takeTurn(state, game);
+
+                            renderer.showMap(state);
+                            renderer.showStatus(state);
+                        }
+
                         if (!state.isFinished()) {
                             System.out.println(
-                                    "Turn ended. Next tank: "
+                                    "Now playing: "
                                             + state.getCurrentTank().getName()
                             );
                         }
