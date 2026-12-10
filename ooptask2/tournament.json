@@ -1,0 +1,19 @@
+{
+  "participants" : [ "Aggressive", "Defensive", "Sniper" ],
+  "results" : [ {
+    "firstPlayer" : "Aggressive",
+    "secondPlayer" : "Defensive",
+    "winner" : "Defensive",
+    "draw" : false
+  }, {
+    "firstPlayer" : "Aggressive",
+    "secondPlayer" : "Sniper",
+    "winner" : "Sniper",
+    "draw" : false
+  }, {
+    "firstPlayer" : "Defensive",
+    "secondPlayer" : "Sniper",
+    "winner" : null,
+    "draw" : true
+  } ]
+}

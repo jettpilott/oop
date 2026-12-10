@@ -7,6 +7,10 @@ import java.util.List;
 
 public class Tournament {
 
+    public List<TournamentParticipant> getParticipants() {
+        return List.copyOf(participants);
+    }
+
     private final List<TournamentParticipant> participants =
             new ArrayList<>();
 
