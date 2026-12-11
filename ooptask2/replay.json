@@ -1,0 +1,85 @@
+{
+  "seed" : 12345,
+  "entries" : [ ],
+  "steps" : [ {
+    "turn" : 1,
+    "description" : "Tiger shot Panther. Zone: SIDE. Damage: 60",
+    "tanks" : [ {
+      "name" : "Tiger",
+      "type" : "Heavy",
+      "x" : 1,
+      "y" : 1,
+      "armor" : 150,
+      "ammo" : 9,
+      "alive" : true
+    }, {
+      "name" : "Panther",
+      "type" : "Heavy",
+      "x" : 3,
+      "y" : 1,
+      "armor" : 90,
+      "ammo" : 10,
+      "alive" : true
+    } ]
+  }, {
+    "turn" : 1,
+    "description" : "Tiger ended the turn",
+    "tanks" : [ {
+      "name" : "Tiger",
+      "type" : "Heavy",
+      "x" : 1,
+      "y" : 1,
+      "armor" : 150,
+      "ammo" : 9,
+      "alive" : true
+    }, {
+      "name" : "Panther",
+      "type" : "Heavy",
+      "x" : 3,
+      "y" : 1,
+      "armor" : 90,
+      "ammo" : 10,
+      "alive" : true
+    } ]
+  }, {
+    "turn" : 1,
+    "description" : "Now playing: Panther",
+    "tanks" : [ {
+      "name" : "Tiger",
+      "type" : "Heavy",
+      "x" : 1,
+      "y" : 1,
+      "armor" : 150,
+      "ammo" : 9,
+      "alive" : true
+    }, {
+      "name" : "Panther",
+      "type" : "Heavy",
+      "x" : 3,
+      "y" : 1,
+      "armor" : 90,
+      "ammo" : 10,
+      "alive" : true
+    } ]
+  }, {
+    "turn" : 1,
+    "description" : "Panther shot Tiger. Zone: REAR. Damage: 90",
+    "tanks" : [ {
+      "name" : "Tiger",
+      "type" : "Heavy",
+      "x" : 1,
+      "y" : 1,
+      "armor" : 60,
+      "ammo" : 9,
+      "alive" : true
+    }, {
+      "name" : "Panther",
+      "type" : "Heavy",
+      "x" : 3,
+      "y" : 1,
+      "armor" : 90,
+      "ammo" : 9,
+      "alive" : true
+    } ]
+  } ]
+}

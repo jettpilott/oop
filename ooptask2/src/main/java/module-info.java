@@ -7,4 +7,5 @@ module org.example.ooptask2 {
     requires com.fasterxml.jackson.annotation;
     opens org.example.ooptask2 to javafx.fxml;
     exports org.example.ooptask2;
+    opens com.tanks.replay to com.fasterxml.jackson.databind;
 }

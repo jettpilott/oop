@@ -2,6 +2,8 @@
 package com.tanks.service;
 
 import com.tanks.model.*;
+import com.tanks.replay.ReplayStep;
+import com.tanks.replay.TankSnapshot;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -18,6 +20,9 @@ public class TanksGame {
     private final Random random;
 
     private final List<GameEvent> journal =
+            new ArrayList<>();
+
+    private final List<ReplayStep> replaySteps =
             new ArrayList<>();
 
     public TanksGame(GameState state, long seed) {
@@ -39,9 +44,39 @@ public class TanksGame {
         return Collections.unmodifiableList(journal);
     }
 
+    public List<ReplayStep> getReplaySteps() {
+        return List.copyOf(replaySteps);
+    }
+
+    /**
+     * Записывает событие и состояние всех танков.
+     */
     private void addEvent(String description) {
-        journal.add(new GameEvent(
-                state.getCurrentTurn(), description));
+
+        int turn = state.getCurrentTurn();
+
+        journal.add(new GameEvent(turn, description));
+
+        List<TankSnapshot> snapshots = state.getTanks()
+                .stream()
+                .map(tank -> new TankSnapshot(
+                        tank.getName(),
+                        tank.getType(),
+                        tank.getPosition().x(),
+                        tank.getPosition().y(),
+                        tank.getArmor(),
+                        tank.getAmmo(),
+                        tank.isAlive()
+                ))
+                .toList();
+
+        replaySteps.add(
+                new ReplayStep(
+                        turn,
+                        description,
+                        snapshots
+                )
+        );
     }
 
     private void validateGame() {

@@ -4,6 +4,7 @@ package com.tanks;
 import com.tanks.tournament.Tournament;
 import com.tanks.tournament.TournamentJsonStorage;
 import com.tanks.tournament.TournamentRunner;
+import com.tanks.tournament.TournamentVerifier;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -17,39 +18,56 @@ public class TournamentRunnerTestDrive {
         TournamentJsonStorage storage =
                 new TournamentJsonStorage();
 
+        TournamentVerifier verifier =
+                new TournamentVerifier();
+
         Path file = Path.of("tournament.json");
 
         try {
-            // Проводим турнир.
-            Tournament tournament =
+            // 1. Проводим турнир.
+            Tournament original =
                     runner.runTournament(12345L);
 
-            tournament.showResults();
-            tournament.showLeaderboard();
+            System.out.println("\n===== ORIGINAL TOURNAMENT =====");
+            original.showResults();
+            original.showLeaderboard();
 
-            // Сохраняем результаты.
-            storage.save(tournament, file);
+            // 2. Сохраняем турнир.
+            storage.save(original, file);
 
             System.out.println(
-                    "\nTournament saved to: "
+                    "\nTournament saved: "
                             + file.toAbsolutePath()
             );
 
-            // Загружаем результаты из JSON.
-            Tournament loadedTournament =
-                    storage.load(file);
+            // 3. Загружаем турнир.
+            Tournament loaded = storage.load(file);
 
-            System.out.println(
-                    "\n===== LOADED TOURNAMENT ====="
-            );
+            System.out.println("\n===== LOADED TOURNAMENT =====");
+            loaded.showResults();
+            loaded.showLeaderboard();
 
-            loadedTournament.showResults();
-            loadedTournament.showLeaderboard();
+            // 4. Проверяем совпадение данных.
+            boolean valid = verifier.verify(original, loaded);
+
+            System.out.println("\n===== VERIFICATION =====");
+
+            if (valid) {
+                System.out.println(
+                        "SUCCESS: Original and loaded tournaments match!"
+                );
+            } else {
+                System.out.println(
+                        "ERROR: Tournament data does not match!"
+                );
+            }
 
         } catch (IOException e) {
+
             System.out.println(
                     "File error: " + e.getMessage()
             );
+
         }
     }
 }
