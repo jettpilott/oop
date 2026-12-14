@@ -2,33 +2,50 @@ package com.tanks.replay;
 
 public class ReplayPlayer {
 
-    public void play(ReplayData replay) {
-        System.out.println("=== REPLAY ===");
-        System.out.println("Seed: " + replay.seed());
+    private final ReplayData replay;
+    private int currentStep = 0;
 
+    public ReplayPlayer(ReplayData replay) {
+        if (replay == null) {
+            throw new IllegalArgumentException("Replay cannot be null");
+        }
+        this.replay = replay;
+    }
+
+    public boolean hasNext() {
+        return currentStep < replay.steps().size() - 1;
+    }
+
+    public boolean hasPrevious() {
+        return currentStep > 0;
+    }
+
+    public ReplayStep next() {
+        if (hasNext()) {
+            currentStep++;
+        }
+        return current();
+    }
+
+    public ReplayStep previous() {
+        if (hasPrevious()) {
+            currentStep--;
+        }
+        return current();
+    }
+
+    public ReplayStep current() {
         if (replay.steps().isEmpty()) {
-            System.out.println("Replay has no steps.");
-            return;
+            return null;
         }
+        return replay.steps().get(currentStep);
+    }
 
-        for (ReplayStep step : replay.steps()) {
-            System.out.println();
-            System.out.println("Turn: " + step.turn());
-            System.out.println(step.description());
+    public int getCurrentStep() {
+        return currentStep;
+    }
 
-            for (TankSnapshot tank : step.tanks()) {
-                System.out.println(
-                        tank.name()
-                                + " (" + tank.type() + ")"
-                                + " | Position: (" + tank.x() + ", " + tank.y() + ")"
-                                + " | Armor: " + tank.armor()
-                                + " | Ammo: " + tank.ammo()
-                                + " | Alive: " + tank.alive()
-                );
-            }
-        }
-
-        System.out.println();
-        System.out.println("=== END OF REPLAY ===");
+    public int getTotalSteps() {
+        return replay.steps().size();
     }
 }

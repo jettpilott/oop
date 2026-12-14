@@ -8,8 +8,8 @@ import com.tanks.model.Position;
 import com.tanks.model.Tank;
 import com.tanks.replay.ReplayData;
 import com.tanks.replay.ReplayJsonStorage;
-import com.tanks.replay.ReplayPlayer;
 import com.tanks.replay.ReplayRecorder;
+import com.tanks.replay.ReplayController;
 import com.tanks.service.TanksGame;
 
 import java.io.IOException;
@@ -22,7 +22,6 @@ public class ReplayTestDrive {
 
         long seed = 12345L;
 
-        // Создаём демонстрационную игру.
         GameMap map = new GameMap(5, 5);
 
         Tank tiger = new HeavyTank(
@@ -42,14 +41,11 @@ public class ReplayTestDrive {
 
         TanksGame game = new TanksGame(state, seed);
 
-        // Первый танк стреляет.
         game.shoot(tiger, panther);
         game.endTurn();
 
-        // Второй танк стреляет.
         game.shoot(panther, tiger);
 
-        // Записываем события.
         ReplayRecorder recorder = new ReplayRecorder();
 
         ReplayData replay = recorder.capture(
@@ -57,26 +53,21 @@ public class ReplayTestDrive {
                 game.getReplaySteps()
         );
 
-        ReplayJsonStorage storage =
-                new ReplayJsonStorage();
+        ReplayJsonStorage storage = new ReplayJsonStorage();
 
         Path file = Path.of("replay.json");
 
         try {
-            // Сохраняем Replay.
             storage.save(replay, file);
 
             System.out.println(
-                    "Replay saved: "
-                            + file.toAbsolutePath()
+                    "Replay saved: " + file.toAbsolutePath()
             );
 
-            // Загружаем Replay.
             ReplayData loaded = storage.load(file);
 
-            // Просматриваем запись.
-            ReplayPlayer player = new ReplayPlayer();
-            player.play(loaded);
+            ReplayController controller = new ReplayController();
+            controller.start(loaded);
 
         } catch (IOException e) {
             System.out.println(
