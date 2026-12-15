@@ -1,6 +1,13 @@
 
 package com.tanks.model;
 
+/**
+ * Игровая карта, представляющая собой двумерное поле.
+ *
+ * <p>Карта хранит тип поверхности каждой клетки.
+ * Стены блокируют перемещение и линию огня,
+ * а укрытия не препятствуют прохождению выстрела.</p>
+ */
 public class GameMap {
 
     private final int width;
@@ -8,6 +15,13 @@ public class GameMap {
 
     private final Terrain[][] field;
 
+    /**
+     * Создаёт игровую карту заданного размера.
+     *
+     * @param width ширина карты
+     * @param height высота карты
+     * @throws IllegalArgumentException если ширина или высота не положительны
+     */
     public GameMap(int width, int height) {
 
         if (width <= 0 || height <= 0) {
@@ -27,6 +41,12 @@ public class GameMap {
         }
     }
 
+    /**
+     * Проверяет, находится ли позиция внутри границ карты.
+     *
+     * @param position проверяемая позиция
+     * @return true, если позиция находится внутри карты
+     */
     public boolean isInside(Position position) {
         return position.x() >= 0
                 && position.x() < width
@@ -34,6 +54,14 @@ public class GameMap {
                 && position.y() < height;
     }
 
+    /**
+     * Устанавливает тип поверхности в указанной клетке.
+     *
+     * @param position координаты клетки
+     * @param terrain тип поверхности
+     * @throws IllegalArgumentException если позиция вне карты
+     *                                   или тип поверхности равен null
+     */
     public void setTerrain(
             Position position,
             Terrain terrain) {
@@ -51,6 +79,13 @@ public class GameMap {
         field[position.y()][position.x()] = terrain;
     }
 
+    /**
+     * Возвращает тип поверхности в указанной клетке.
+     *
+     * @param position координаты клетки
+     * @return тип поверхности
+     * @throws IllegalArgumentException если позиция вне карты
+     */
     public Terrain getTerrain(Position position) {
 
         if (!isInside(position)) {
@@ -61,6 +96,15 @@ public class GameMap {
         return field[position.y()][position.x()];
     }
 
+    /**
+     * Проверяет, заблокирована ли указанная позиция.
+     *
+     * <p>Позиция считается заблокированной, если она находится
+     * за пределами карты или содержит стену.</p>
+     *
+     * @param position проверяемая позиция
+     * @return true, если позиция заблокирована
+     */
     public boolean isBlocked(Position position) {
 
         return !isInside(position)
@@ -68,8 +112,15 @@ public class GameMap {
     }
 
     /**
-     * Проверяет прямую горизонтальную
-     * или вертикальную линию огня.
+     * Проверяет прямую горизонтальную или вертикальную линию огня.
+     *
+     * <p>Выстрел невозможен, если позиции находятся вне карты,
+     * совпадают, расположены не на одной горизонтали или вертикали,
+     * либо между ними находится препятствие.</p>
+     *
+     * @param from начальная позиция
+     * @param to конечная позиция
+     * @return true, если линия огня свободна
      */
     public boolean isLineClear(
             Position from,
@@ -107,10 +158,20 @@ public class GameMap {
         return true;
     }
 
+    /**
+     * Возвращает ширину карты.
+     *
+     * @return ширина карты в клетках
+     */
     public int getWidth() {
         return width;
     }
 
+    /**
+     * Возвращает высоту карты.
+     *
+     * @return высота карты в клетках
+     */
     public int getHeight() {
         return height;
     }

@@ -8,6 +8,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+/**
+ * Хранит текущее состояние танкового боя.
+ *
+ * <p>Содержит игровую карту, список танков, информацию
+ * об их действиях и данные о текущем ходе.
+ * Управляет очередностью ходов и определяет победителя.</p>
+ */
 public class GameState {
 
     private final GameMap map;
@@ -20,6 +27,15 @@ public class GameState {
     private int currentTurn = 1;
     private int currentTankIndex = 0;
 
+    /**
+     * Создаёт начальное состояние игры.
+     *
+     * @param map игровая карта
+     * @param tanks список танков, участвующих в бою
+     * @throws IllegalArgumentException если карта или список
+     *                                  не заданы, танков меньше двух,
+     *                                  либо позиции танков некорректны
+     */
     public GameState(GameMap map, List<Tank> tanks) {
 
         if (map == null || tanks == null || tanks.size() < 2) {
@@ -58,22 +74,50 @@ public class GameState {
         skipDestroyedTanks();
     }
 
+    /**
+     * Возвращает игровую карту.
+     *
+     * @return карта текущего боя
+     */
     public GameMap getMap() {
         return map;
     }
 
+    /**
+     * Возвращает список участников боя.
+     *
+     * <p>Возвращаемый список нельзя изменять.</p>
+     *
+     * @return неизменяемый список танков
+     */
     public List<Tank> getTanks() {
         return Collections.unmodifiableList(tanks);
     }
 
+    /**
+     * Проверяет, завершена ли игра.
+     *
+     * @return true, если бой завершён
+     */
     public boolean isFinished() {
         return finished;
     }
 
+    /**
+     * Возвращает номер текущего игрового хода.
+     *
+     * @return номер хода
+     */
     public int getCurrentTurn() {
         return currentTurn;
     }
 
+    /**
+     * Возвращает танк, которому сейчас принадлежит ход.
+     *
+     * @return текущий активный танк
+     * @throws IllegalStateException если игра уже завершена
+     */
     public Tank getCurrentTank() {
 
         if (finished) {
@@ -84,17 +128,35 @@ public class GameState {
         return tanks.get(currentTankIndex);
     }
 
+    /**
+     * Возвращает информацию о действиях текущего танка.
+     *
+     * @return действия текущего танка за ход
+     * @throws IllegalStateException если игра завершена
+     */
     public TurnAction getCurrentAction() {
         return actions.get(getCurrentTank());
     }
 
+    /**
+     * Проверяет, принадлежит ли ход указанному танку.
+     *
+     * @param tank проверяемый танк
+     * @return true, если сейчас ход этого танка
+     */
     public boolean isCurrentTank(Tank tank) {
         return !finished && getCurrentTank() == tank;
     }
 
     /**
-     * Завершает ход и передаёт управление
+     * Завершает текущий ход и передаёт управление
      * следующему живому танку.
+     *
+     * <p>При переходе к новому кругу увеличивается
+     * номер игрового хода. Действия следующего танка
+     * сбрасываются.</p>
+     *
+     * @throws IllegalStateException если игра завершена
      */
     public void nextTurn() {
 
@@ -124,7 +186,10 @@ public class GameState {
     }
 
     /**
-     * Пропускает уничтоженные танки при старте игры.
+     * Пропускает уничтоженные танки при создании состояния игры.
+     *
+     * <p>Метод используется внутри класса для определения
+     * первого активного участника.</p>
      */
     private void skipDestroyedTanks() {
 
@@ -140,10 +205,22 @@ public class GameState {
         }
     }
 
+    /**
+     * Завершает игровой процесс.
+     */
     public void finish() {
         finished = true;
     }
 
+    /**
+     * Определяет победителя текущего боя.
+     *
+     * <p>Победитель определяется только в том случае,
+     * если в живых остался ровно один танк.</p>
+     *
+     * @return Optional с победителем или пустой Optional,
+     *         если победитель пока не определён
+     */
     public Optional<Tank> getWinner() {
 
         List<Tank> alive = tanks.stream()
